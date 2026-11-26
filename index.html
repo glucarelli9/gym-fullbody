@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Full Body</title>
-<meta name="description" content="Rutina full body para el gym: 2 ejercicios por grupo muscular, series, pesos y descanso.">
-<meta name="theme-color" content="#0f1115">
+<meta name="description" content="Rutina full body intercalada arriba / abajo: series, pesos y descanso. Funciona sin internet.">
+<meta name="theme-color" content="#0b0d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Full Body">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,41 +16,74 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div>
-    <h1>Full Body</h1>
-    <p class="sub" id="subtitle">2 ejercicios por grupo muscular</p>
+<header class="hero">
+  <div class="hero-top">
+    <div>
+      <p class="eyebrow" id="today"></p>
+      <h1>Full Body</h1>
+      <p class="hero-sub">Intercalado: arriba · abajo</p>
+    </div>
+    <div class="ring" id="ring" aria-label="Progreso">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" class="ring-bg"/>
+        <circle cx="32" cy="32" r="27" class="ring-fg" id="ring-fg"/>
+      </svg>
+      <span id="ring-text">0%</span>
+    </div>
   </div>
-  <button class="ghost" id="btn-history" aria-label="Historial">Historial</button>
+  <div class="stats">
+    <div><strong id="stat-ex">18</strong><span>ejercicios</span></div>
+    <div><strong id="stat-sets">0/56</strong><span>series</span></div>
+    <div><strong id="stat-time">0'</strong><span>minutos</span></div>
+  </div>
+  <div class="legend">
+    <span class="tag up">Arriba</span>
+    <span class="tag down">Abajo</span>
+    <span class="tag core">Core</span>
+    <button class="link" id="btn-history">Historial →</button>
+  </div>
 </header>
 
-<div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
-<p class="progress-text" id="progress-text"></p>
+<aside class="install" id="install" hidden>
+  <div class="install-icon"><img src="icons/icon-192.png" alt=""></div>
+  <div class="install-text">
+    <strong>Instalala en tu celular</strong>
+    <span id="install-how">Funciona sin internet, como una app.</span>
+  </div>
+  <button class="pill" id="install-btn" hidden>Instalar</button>
+  <button class="x" id="install-close" aria-label="Cerrar">×</button>
+</aside>
 
 <main id="routine"></main>
 
 <section class="finish">
   <button class="primary" id="btn-finish">Terminar entrenamiento</button>
-  <button class="ghost small" id="btn-reset">Reiniciar sin guardar</button>
-  <p class="tip">Tocá cada serie al terminarla: arranca el descanso solo. El peso que anotes queda guardado para la próxima.</p>
+  <button class="link muted" id="btn-reset">Reiniciar sin guardar</button>
 </section>
 
 <div class="timer" id="timer" hidden>
-  <div>
-    <span class="timer-label">Descanso</span>
+  <div class="timer-ring">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" class="ring-bg"/>
+      <circle cx="32" cy="32" r="28" class="ring-fg" id="timer-fg"/>
+    </svg>
+  </div>
+  <div class="timer-info">
+    <span class="timer-label" id="timer-label">Descanso</span>
     <span class="timer-time" id="timer-time">1:30</span>
+    <span class="timer-next" id="timer-next"></span>
   </div>
   <div class="timer-actions">
-    <button class="ghost small" id="timer-minus">−15</button>
-    <button class="ghost small" id="timer-plus">+15</button>
-    <button class="ghost small" id="timer-skip">Saltar</button>
+    <button class="round" id="timer-minus" aria-label="Restar 15 segundos">−15</button>
+    <button class="round" id="timer-plus" aria-label="Sumar 15 segundos">+15</button>
+    <button class="round go" id="timer-skip" aria-label="Saltar descanso">▶</button>
   </div>
 </div>
 
 <dialog id="history">
   <div class="dialog-head">
     <h2>Historial</h2>
-    <button class="ghost small" id="history-close">Cerrar</button>
+    <button class="x" id="history-close" aria-label="Cerrar">×</button>
   </div>
   <ul id="history-list"></ul>
 </dialog>

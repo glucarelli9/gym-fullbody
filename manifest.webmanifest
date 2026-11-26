@@ -1,7 +1,7 @@
 {
   "name": "Full Body — Rutina de gym",
   "short_name": "Full Body",
-  "description": "Rutina full body: 2 ejercicios por grupo muscular, series, pesos y descanso.",
+  "description": "Rutina full body: intercalada arriba / abajo, 2 ejercicios por grupo muscular, series, pesos y descanso.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
