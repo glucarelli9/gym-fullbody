@@ -1,4 +1,4 @@
-# Full Body
+# Gym GL
 
 Rutina de gym full body (2 ejercicios por grupo muscular) como PWA: se instala en el celular y anda sin internet.
 Marca series, guarda pesos y avisa cuando termina el descanso. Todo queda en el celular.

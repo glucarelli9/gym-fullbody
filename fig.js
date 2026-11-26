@@ -98,6 +98,16 @@ const FIGS = {
     a: { H: [20, 54], S: [29, 57], E: [27, 39], W: [27, 25], P: [57, 58], K: [73, 56], A: [74, 91], T: [81, 92], X: [27, 25] },
     b: { H: [20, 54], S: [29, 57], E: [27, 39], W: [16, 45], P: [57, 58], K: [73, 56], A: [74, 91], T: [81, 92], X: [16, 46] },
   },
+  'hip-thrust': {
+    props: FLOOR + '<rect x="8" y="56" width="24" height="5" rx="2" class="f-prop"/><line x1="20" y1="61" x2="20" y2="93" class="f-prop-l"/>', eq: 'bar',
+    a: { H: [23, 50], S: [30, 57], E: [37, 68], W: [44, 72], P: [44, 79], K: [63, 67], A: [66, 91], T: [73, 92], X: [44, 73] },
+    b: { H: [23, 50], S: [30, 57], E: [37, 52], W: [46, 54], P: [46, 58], K: [66, 58], A: [66, 91], T: [73, 92], X: [46, 53] },
+  },
+  bulgara: {
+    props: FLOOR + '<rect x="6" y="58" width="26" height="5" rx="2" class="f-prop"/><line x1="19" y1="63" x2="19" y2="93" class="f-prop-l"/>', eq: 'db-v',
+    a: { H: [50, 14], S: [50, 24], E: [50, 39], W: [51, 53], P: [49, 53], K: [58, 71], A: [58, 91], T: [65, 92], K2: [39, 67], A2: [27, 58], T2: [21, 56], X: [51, 54] },
+    b: { H: [48, 30], S: [47, 40], E: [47, 55], W: [48, 69], P: [45, 68], K: [62, 73], A: [58, 91], T: [65, 92], K2: [37, 84], A2: [27, 59], T2: [21, 56], X: [48, 70] },
+  },
 };
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -120,6 +130,12 @@ function buildFigure(id) {
   const back = body; // de frente los dos lados se ven igual
   const L = {};
   for (const k of ['neck', 'torso', 'arm', 'fore', 'thigh', 'shin', 'foot']) L[k] = mk('line', null, body);
+  if (def.a.K2) {
+    // Segunda pierna (atrás), por ejemplo la que va apoyada en el banco en la búlgara.
+    const far = mk('g', 'f-back', svg);
+    svg.insertBefore(far, body);
+    for (const k of ['thigh2', 'shin2', 'foot2']) L[k] = mk('line', null, far);
+  }
   if (def.front) {
     for (const k of ['arm2', 'fore2', 'thigh2', 'shin2', 'foot2']) L[k] = mk('line', null, back);
     L.shoulders = mk('line', null, body);
@@ -162,6 +178,7 @@ function buildFigure(id) {
       if (eq2) placeDb(eq2, mirror(p.X, cx));
       S = SL; P = PL;
     }
+    if (p.K2) { setLine(L.thigh2, p.P, p.K2); setLine(L.shin2, p.K2, p.A2); setLine(L.foot2, p.A2, p.T2); }
     setLine(L.neck, p.S, p.H);
     setLine(L.torso, p.S, p.P);
     setLine(L.arm, S, p.E); setLine(L.fore, p.E, p.W);

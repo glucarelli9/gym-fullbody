@@ -1,50 +1,150 @@
-// Rutina full body intercalada: un ejercicio de arriba, uno de abajo (o core), y así.
-// Mientras descansa un grupo trabaja el otro. 2 ejercicios por grupo muscular.
-// Todo se guarda en el celular (localStorage): series marcadas, pesos e historial.
-const ROUTINE = [
-  { id: 'sentadilla', zone: 'down', muscle: 'Cuádriceps', name: 'Sentadilla con barra', sets: 4, reps: '6–8', rest: 150, cue: 'Pies al ancho de hombros, bajá hasta que la cadera quede a la altura de las rodillas, espalda neutra y rodillas en la línea de los pies.' },
-  { id: 'banca', zone: 'up', muscle: 'Pecho', name: 'Press de banca con barra', sets: 4, reps: '6–8', rest: 150, cue: 'Escápulas juntas y hacia abajo, la barra baja a la altura del esternón, pies firmes en el piso.' },
-  { id: 'rumano', zone: 'down', muscle: 'Femoral y glúteo', name: 'Peso muerto rumano', sets: 3, reps: '8–10', rest: 120, cue: 'Rodillas apenas flexionadas, llevá la cadera atrás con la barra pegada a las piernas hasta sentir el femoral.' },
-  { id: 'jalon', zone: 'up', muscle: 'Espalda', name: 'Jalón al pecho', sets: 3, reps: '8–12', rest: 90, cue: 'Agarre un poco más ancho que los hombros. Llevá la barra al pecho tirando con los codos, sin balancearte.' },
-  { id: 'prensa', zone: 'down', muscle: 'Cuádriceps', name: 'Prensa de piernas', sets: 3, reps: '10–12', rest: 90, cue: 'Bajá hasta 90° sin despegar la cola del respaldo. No trabes las rodillas arriba.' },
-  { id: 'inclinado', zone: 'up', muscle: 'Pecho', name: 'Press inclinado con mancuernas', sets: 3, reps: '8–12', rest: 90, cue: 'Banco a 30°. Bajá hasta estirar el pecho y subí juntando las mancuernas sin chocarlas.' },
-  { id: 'curl-femoral', zone: 'down', muscle: 'Femoral', name: 'Curl femoral en máquina', sets: 3, reps: '10–15', rest: 75, cue: 'Subí controlado, apretá 1 segundo arriba y bajá lento.' },
-  { id: 'remo', zone: 'up', muscle: 'Espalda', name: 'Remo con barra', sets: 3, reps: '8–10', rest: 90, cue: 'Torso inclinado a 45°, espalda recta, llevá la barra al ombligo y juntá las escápulas.' },
-  { id: 'talones-pie', zone: 'down', muscle: 'Pantorrillas', name: 'Elevación de talones de pie', sets: 3, reps: '12–15', rest: 45, cue: 'Bajá hasta estirar bien y subí a puntas de pie, pausa de 1 segundo arriba.' },
-  { id: 'militar', zone: 'up', muscle: 'Hombros', name: 'Press militar con mancuernas', sets: 3, reps: '8–10', rest: 90, cue: 'Sentado con respaldo, subí las mancuernas sobre la cabeza sin arquear la zona lumbar.' },
-  { id: 'talones-sentado', zone: 'down', muscle: 'Pantorrillas', name: 'Elevación de talones sentado', sets: 3, reps: '15–20', rest: 45, cue: 'Movimiento completo y lento, sin rebotar.' },
-  { id: 'laterales', zone: 'up', muscle: 'Hombros', name: 'Elevaciones laterales', sets: 3, reps: '12–15', rest: 60, cue: 'Codos apenas flexionados, subí hasta la altura de los hombros. Peso liviano y controlado.' },
-  { id: 'plancha', zone: 'core', muscle: 'Abdomen', name: 'Plancha', sets: 3, reps: '30–45 s', rest: 45, noWeight: true, cue: 'Antebrazos en el piso, cuerpo en línea recta, apretá abdomen y glúteos.' },
-  { id: 'curl-barra', zone: 'up', muscle: 'Bíceps', name: 'Curl con barra', sets: 3, reps: '8–12', rest: 60, cue: 'Codos pegados al cuerpo, sin balancear el torso. Bajá lento.' },
-  { id: 'piernas-colgado', zone: 'core', muscle: 'Abdomen', name: 'Elevación de piernas colgado', sets: 3, reps: '10–15', rest: 60, noWeight: true, cue: 'Colgado de la barra, subí las piernas sin balancearte. Si cuesta, hacelo con rodillas flexionadas.' },
-  { id: 'polea', zone: 'up', muscle: 'Tríceps', name: 'Extensión en polea', sets: 3, reps: '10–12', rest: 60, cue: 'Codos fijos al costado del cuerpo, extendé del todo y apretá abajo.' },
-  { id: 'martillo', zone: 'up', muscle: 'Bíceps', name: 'Curl martillo', sets: 3, reps: '10–12', rest: 60, cue: 'Palmas mirándose entre sí, alternando brazos.' },
-  { id: 'frances', zone: 'up', muscle: 'Tríceps', name: 'Press francés', sets: 3, reps: '8–12', rest: 60, cue: 'Acostado, bajá la barra Z hacia la frente moviendo solo los codos.' },
+// Gym GL: elegís una rutina (o armás la tuya por grupo muscular) y la app la ordena intercalando
+// arriba / abajo, 2 ejercicios por grupo. Marca series, cuenta el descanso y guarda los pesos.
+// Todo queda en el celular (localStorage).
+
+// ---------- Ejercicios ----------
+// El orden de esta lista es la prioridad: primero los compuestos pesados, al final los de aislamiento.
+const EXERCISES = [
+  { id: 'sentadilla', group: 'quads', name: 'Sentadilla con barra', sets: 4, reps: '6–8', rest: 150, cue: 'Pies al ancho de hombros, bajá hasta que la cadera quede a la altura de las rodillas, espalda neutra y rodillas en la línea de los pies.' },
+  { id: 'banca', group: 'pecho', name: 'Press de banca con barra', sets: 4, reps: '6–8', rest: 150, cue: 'Escápulas juntas y hacia abajo, la barra baja a la altura del esternón, pies firmes en el piso.' },
+  { id: 'rumano', group: 'femoral', name: 'Peso muerto rumano', sets: 3, reps: '8–10', rest: 120, cue: 'Rodillas apenas flexionadas, llevá la cadera atrás con la barra pegada a las piernas hasta sentir el femoral.' },
+  { id: 'jalon', group: 'espalda', name: 'Jalón al pecho', sets: 3, reps: '8–12', rest: 90, cue: 'Agarre un poco más ancho que los hombros. Llevá la barra al pecho tirando con los codos, sin balancearte.' },
+  { id: 'prensa', group: 'quads', name: 'Prensa de piernas', sets: 3, reps: '10–12', rest: 90, cue: 'Bajá hasta 90° sin despegar la cola del respaldo. No trabes las rodillas arriba.' },
+  { id: 'inclinado', group: 'pecho', name: 'Press inclinado con mancuernas', sets: 3, reps: '8–12', rest: 90, cue: 'Banco a 30°. Bajá hasta estirar el pecho y subí juntando las mancuernas sin chocarlas.' },
+  { id: 'curl-femoral', group: 'femoral', name: 'Curl femoral en máquina', sets: 3, reps: '10–15', rest: 75, cue: 'Subí controlado, apretá 1 segundo arriba y bajá lento.' },
+  { id: 'remo', group: 'espalda', name: 'Remo con barra', sets: 3, reps: '8–10', rest: 90, cue: 'Torso inclinado a 45°, espalda recta, llevá la barra al ombligo y juntá las escápulas.' },
+  { id: 'hip-thrust', group: 'gluteo', name: 'Hip thrust con barra', sets: 3, reps: '8–12', rest: 90, cue: 'Espalda apoyada en el banco, barra sobre la cadera. Subí la cadera hasta alinear rodillas y hombros y apretá los glúteos.' },
+  { id: 'militar', group: 'hombros', name: 'Press militar con mancuernas', sets: 3, reps: '8–10', rest: 90, cue: 'Sentado con respaldo, subí las mancuernas sobre la cabeza sin arquear la zona lumbar.' },
+  { id: 'bulgara', group: 'gluteo', name: 'Sentadilla búlgara', sets: 3, reps: '8–10 por pierna', rest: 75, cue: 'Pie de atrás apoyado en el banco. Bajá recto hasta que la rodilla de atrás casi toque el piso.' },
+  { id: 'laterales', group: 'hombros', name: 'Elevaciones laterales', sets: 3, reps: '12–15', rest: 60, cue: 'Codos apenas flexionados, subí hasta la altura de los hombros. Peso liviano y controlado.' },
+  { id: 'talones-pie', group: 'pantorrillas', name: 'Elevación de talones de pie', sets: 3, reps: '12–15', rest: 45, cue: 'Bajá hasta estirar bien y subí a puntas de pie, pausa de 1 segundo arriba.' },
+  { id: 'curl-barra', group: 'biceps', name: 'Curl con barra', sets: 3, reps: '8–12', rest: 60, cue: 'Codos pegados al cuerpo, sin balancear el torso. Bajá lento.' },
+  { id: 'talones-sentado', group: 'pantorrillas', name: 'Elevación de talones sentado', sets: 3, reps: '15–20', rest: 45, cue: 'Movimiento completo y lento, sin rebotar.' },
+  { id: 'polea', group: 'triceps', name: 'Extensión en polea', sets: 3, reps: '10–12', rest: 60, cue: 'Codos fijos al costado del cuerpo, extendé del todo y apretá abajo.' },
+  { id: 'plancha', group: 'abdomen', name: 'Plancha', sets: 3, reps: '30–45 s', rest: 45, noWeight: true, cue: 'Antebrazos en el piso, cuerpo en línea recta, apretá abdomen y glúteos.' },
+  { id: 'martillo', group: 'biceps', name: 'Curl martillo', sets: 3, reps: '10–12', rest: 60, cue: 'Palmas mirándose entre sí, alternando brazos.' },
+  { id: 'piernas-colgado', group: 'abdomen', name: 'Elevación de piernas colgado', sets: 3, reps: '10–15', rest: 60, noWeight: true, cue: 'Colgado de la barra, subí las piernas sin balancearte. Si cuesta, hacelo con rodillas flexionadas.' },
+  { id: 'frances', group: 'triceps', name: 'Press francés', sets: 3, reps: '8–12', rest: 60, cue: 'Acostado, bajá la barra Z hacia la frente moviendo solo los codos.' },
 ];
 
+const GROUPS = {
+  pecho: { name: 'Pecho', zone: 'up' },
+  espalda: { name: 'Espalda', zone: 'up' },
+  hombros: { name: 'Hombros', zone: 'up' },
+  biceps: { name: 'Bíceps', zone: 'up' },
+  triceps: { name: 'Tríceps', zone: 'up' },
+  quads: { name: 'Cuádriceps', zone: 'down' },
+  femoral: { name: 'Femoral', zone: 'down' },
+  gluteo: { name: 'Glúteos', zone: 'down' },
+  pantorrillas: { name: 'Pantorrillas', zone: 'down' },
+  abdomen: { name: 'Abdomen', zone: 'core' },
+};
+
+const PRESETS = [
+  { id: 'full', name: 'Full Body', desc: 'Todo el cuerpo, intercalado arriba y abajo', groups: ['quads', 'femoral', 'pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'pantorrillas', 'abdomen'] },
+  { id: 'upper', name: 'Tren superior', desc: 'Pecho, espalda, hombros y brazos', groups: ['pecho', 'espalda', 'hombros', 'biceps', 'triceps'] },
+  { id: 'legs', name: 'Piernas', desc: 'Cuádriceps, femoral, glúteos y pantorrillas', groups: ['quads', 'femoral', 'gluteo', 'pantorrillas'] },
+  { id: 'push', name: 'Empuje', desc: 'Pecho, hombros y tríceps', groups: ['pecho', 'hombros', 'triceps'] },
+  { id: 'pull', name: 'Tirón', desc: 'Espalda, bíceps y abdomen', groups: ['espalda', 'biceps', 'abdomen'] },
+  { id: 'arms', name: 'Brazos', desc: 'Bíceps, tríceps y hombros', groups: ['biceps', 'triceps', 'hombros'] },
+];
+
+const ZONE = { up: 'Arriba', down: 'Abajo', core: 'Core' };
+const zoneOf = (it) => GROUPS[it.group].zone;
+
+// Arma la lista: abajo / arriba alternados; cuando se acaban los de abajo, el core ocupa su lugar.
+function buildRoutine(groups) {
+  const pick = (pred) => EXERCISES.filter((e) => groups.includes(e.group) && pred(zoneOf(e)));
+  const up = pick((z) => z === 'up');
+  const other = [...pick((z) => z === 'down'), ...pick((z) => z === 'core')];
+  const out = [];
+  while (up.length || other.length) {
+    if (other.length) out.push(other.shift());
+    if (up.length) out.push(up.shift());
+  }
+  return out;
+}
+
+// ---------- Estado ----------
 const KEY = 'fullbody-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const state = Object.assign({ done: {}, weights: {}, lastWeights: {}, history: [], startedAt: null, hideInstall: false }, load());
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin almacenamiento: sigue andando */ } };
+const state = Object.assign({
+  done: {}, weights: {}, lastWeights: {}, history: [], startedAt: null, hideInstall: false,
+  preset: 'full', groups: PRESETS[0].groups, restMode: 'rec',
+}, load());
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin almacenamiento */ } };
 
-const totalSets = ROUTINE.reduce((n, it) => n + it.sets, 0);
+let ROUTINE = [];
+let totalSets = 0;
 const $ = (id) => document.getElementById(id);
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const doneCount = (it) => (state.done[it.id] || []).filter(Boolean).length;
 const isDone = (it) => doneCount(it) === it.sets;
-const ZONE = { up: 'Arriba', down: 'Abajo', core: 'Core' };
+const restOf = (it) => (state.restMode === 'rec' ? it.rest : Number(state.restMode));
+const routineName = () => (PRESETS.find((p) => p.id === state.preset) || { name: 'A medida' }).name;
+const anyProgress = () => Object.values(state.done).some((a) => a && a.some(Boolean));
 
 const todayTxt = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 $('today').textContent = todayTxt.charAt(0).toUpperCase() + todayTxt.slice(1);
-$('stat-ex').textContent = ROUTINE.length;
 
-// Anillos SVG
 const RING = 2 * Math.PI * 27;
 const TRING = 2 * Math.PI * 28;
 $('ring-fg').style.strokeDasharray = RING;
 $('timer-fg').style.strokeDasharray = TRING;
 
+// ---------- Selector de rutina ----------
+function renderPicker() {
+  const nav = $('presets');
+  nav.innerHTML = '';
+  for (const p of [...PRESETS, { id: 'custom', name: 'A medida' }]) {
+    const b = document.createElement('button');
+    b.className = 'preset' + (state.preset === p.id ? ' on' : '');
+    b.textContent = p.name;
+    b.onclick = () => {
+      if (p.id === 'custom') { state.preset = 'custom'; save(); renderPicker(); return; }
+      setGroups(p.groups, p.id);
+    };
+    nav.append(b);
+  }
+  const box = $('groups');
+  box.innerHTML = '';
+  for (const [id, g] of Object.entries(GROUPS)) {
+    const b = document.createElement('button');
+    b.className = `gchip ${g.zone}` + (state.groups.includes(id) ? ' on' : '');
+    b.textContent = g.name;
+    b.onclick = () => {
+      const next = state.groups.includes(id) ? state.groups.filter((x) => x !== id) : [...state.groups, id];
+      if (!next.length) return;
+      const match = PRESETS.find((p) => p.groups.length === next.length && p.groups.every((x) => next.includes(x)));
+      setGroups(next, match ? match.id : 'custom');
+    };
+    box.append(b);
+  }
+  const p = PRESETS.find((x) => x.id === state.preset);
+  $('routine-desc').textContent = p ? p.desc : 'Tocá los grupos que querés entrenar hoy';
+  $('title').textContent = routineName();
+}
+
+function setGroups(groups, presetId) {
+  if (anyProgress() && !confirm('¿Cambiar de rutina? Se borran las series que marcaste hoy.')) return;
+  state.groups = groups;
+  state.preset = presetId;
+  state.done = {};
+  state.startedAt = null;
+  save();
+  stopTimer();
+  renderPicker();
+  render();
+}
+
+$('rest-mode').value = state.restMode;
+$('rest-mode').onchange = (e) => { state.restMode = e.target.value; save(); render(); };
+
+// ---------- Tarjetas ----------
 function render() {
+  ROUTINE = buildRoutine(state.groups);
+  totalSets = ROUTINE.reduce((n, it) => n + it.sets, 0);
+  $('stat-ex').textContent = ROUTINE.length;
   const root = $('routine');
   root.innerHTML = '';
   ROUTINE.forEach((it, i) => root.append(card(it, i)));
@@ -52,21 +152,27 @@ function render() {
 }
 
 function card(it, i) {
+  const zone = zoneOf(it);
   const el = document.createElement('article');
-  el.className = `ex ${it.zone}`;
+  el.className = `ex ${zone}`;
   el.id = `ex-${it.id}`;
   const last = state.lastWeights[it.id];
   el.innerHTML = `
     <div class="ex-head">
       <div class="num"><span>${i + 1}</span></div>
       <div class="ex-title">
-        <div class="muscle">${ZONE[it.zone]} · ${it.muscle}</div>
+        <div class="muscle">${ZONE[zone]} · ${GROUPS[it.group].name}</div>
         <h3>${it.name}<span class="now" hidden>Ahora</span></h3>
-        <div class="meta">${it.sets} series × ${it.reps} · descanso ${fmt(it.rest)}</div>
+        <div class="chips">
+          <span class="chip">${it.sets} × ${it.reps}</span>
+          <button class="chip rest" aria-label="Arrancar descanso">⏱ ${fmt(restOf(it))} descanso</button>
+        </div>
       </div>
-      <button class="fig-btn" aria-label="Ver cómo se hace"></button>
     </div>
-    <p class="cue" hidden>${it.cue}</p>
+    <div class="how">
+      <div class="fig-box"></div>
+      <p class="cue">${it.cue}</p>
+    </div>
     <div class="body">
       <div class="sets"></div>
       ${it.noWeight ? '' : `
@@ -79,12 +185,11 @@ function card(it, i) {
       ${last ? `<div class="last">Última vez: <strong>${last} kg</strong></div>` : ''}`}
     </div>`;
 
-  const figBtn = el.querySelector('.fig-btn');
   const fig = typeof buildFigure === 'function' ? buildFigure(it.id) : null;
-  if (fig) { figBtn.append(fig); watchFigure(fig); } else figBtn.textContent = '?';
-  figBtn.onclick = () => { const c = el.querySelector('.cue'); c.hidden = !c.hidden; el.classList.toggle('open', !c.hidden); };
+  if (fig) { el.querySelector('.fig-box').append(fig); watchFigure(fig); }
   // Tocar un ejercicio terminado lo vuelve a abrir (por si hay que corregir).
-  el.querySelector('.ex-title').onclick = () => { if (el.classList.contains('done')) el.classList.remove('done'); };
+  el.querySelector('.ex-head').onclick = () => { if (el.classList.contains('done')) el.classList.remove('done'); };
+  el.querySelector('.rest').onclick = (e) => { e.stopPropagation(); startTimer(restOf(it), null, it.name); };
 
   const sets = el.querySelector('.sets');
   const arr = state.done[it.id] || [];
@@ -104,8 +209,7 @@ function card(it, i) {
     input.onchange = store;
     el.querySelectorAll('.step').forEach((b) => {
       b.onclick = () => {
-        const v = Math.max(0, (parseFloat(input.value) || 0) + parseFloat(b.dataset.d));
-        input.value = String(v);
+        input.value = String(Math.max(0, (parseFloat(input.value) || 0) + parseFloat(b.dataset.d)));
         store();
       };
     });
@@ -122,13 +226,11 @@ function toggleSet(it, s, btn) {
   if (!arr[s]) { refresh(); return; }
   if (navigator.vibrate) navigator.vibrate(30);
   const finished = isDone(it);
-  if (finished) {
-    // Pequeña pausa para que se vea la última serie marcada antes de cerrar la tarjeta.
-    setTimeout(() => { refresh(); scrollToCurrent(); }, 350);
-  } else {
-    refresh();
-  }
-  startTimer(it.rest, finished ? nextExercise() : null, finished ? null : `Sigue la serie ${doneCount(it) + 1} de ${it.sets}`);
+  if (finished) setTimeout(() => { refresh(); scrollToCurrent(); }, 350);
+  else refresh();
+  const next = nextExercise();
+  startTimer(restOf(it), finished ? next : null, finished ? null : `Sigue la serie ${doneCount(it) + 1} de ${it.sets}`);
+  if (finished && !next) setTimeout(() => $('btn-finish').scrollIntoView({ behavior: 'smooth' }), 400);
 }
 
 function nextExercise() { return ROUTINE.find((it) => !isDone(it)); }
@@ -139,24 +241,32 @@ function refresh() {
   for (const it of ROUTINE) {
     const el = $(`ex-${it.id}`);
     el.classList.toggle('done', isDone(it));
-    el.classList.toggle('current', it === current && n > 0);
+    el.classList.toggle('current', it === current);
     el.querySelector('.now').hidden = !(it === current && n > 0);
   }
-  const pct = n / totalSets;
+  const pct = totalSets ? n / totalSets : 0;
   $('ring-fg').style.strokeDashoffset = RING * (1 - pct);
   $('ring-text').textContent = `${Math.round(pct * 100)}%`;
   $('stat-sets').textContent = `${n}/${totalSets}`;
   updateMinutes();
 }
 
+// Antes de arrancar muestra el tiempo estimado (series de ~40 s + descansos); después, el real.
 function updateMinutes() {
-  $('stat-time').textContent = state.startedAt ? `${Math.round((Date.now() - state.startedAt) / 60000)}'` : "0'";
+  if (state.startedAt) {
+    $('stat-time').textContent = `${Math.round((Date.now() - state.startedAt) / 60000)}'`;
+    $('stat-time-label').textContent = 'minutos';
+  } else {
+    const secs = ROUTINE.reduce((t, it) => t + it.sets * (40 + restOf(it)), 0);
+    $('stat-time').textContent = `~${Math.round(secs / 60)}'`;
+    $('stat-time-label').textContent = 'estimado';
+  }
 }
 setInterval(updateMinutes, 30000);
 
 function scrollToCurrent() {
   const cur = nextExercise();
-  if (cur) $(`ex-${cur.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (cur) $(`ex-${cur.id}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ---------- Descanso ----------
@@ -178,7 +288,6 @@ function startTimer(seconds, next, label) {
 
 function tick() {
   const ms = timerEnd - Date.now();
-  const left = Math.ceil(ms / 1000);
   const t = $('timer');
   if (ms <= 0) {
     t.classList.add('over');
@@ -190,7 +299,7 @@ function tick() {
   } else {
     t.classList.remove('over');
     $('timer-label').textContent = 'Descanso';
-    $('timer-time').textContent = fmt(left);
+    $('timer-time').textContent = fmt(Math.ceil(ms / 1000));
     $('timer-fg').style.strokeDashoffset = TRING * (1 - ms / timerTotal);
   }
 }
@@ -218,7 +327,6 @@ function beep() {
 $('timer-plus').onclick = () => { timerEnd += 15000; timerTotal += 15000; tick(); };
 $('timer-minus').onclick = () => { timerEnd -= 15000; tick(); };
 $('timer-skip').onclick = () => { stopTimer(); scrollToCurrent(); };
-// iOS necesita un toque del usuario para habilitar el sonido.
 document.addEventListener('touchstart', () => {
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
 }, { once: true });
@@ -240,7 +348,7 @@ $('btn-finish').onclick = () => {
   if (!confirm(`¿Terminar? Hiciste ${n} de ${totalSets} series.`)) return;
   for (const it of ROUTINE) if (state.weights[it.id]) state.lastWeights[it.id] = state.weights[it.id];
   const minutes = state.startedAt ? Math.round((Date.now() - state.startedAt) / 60000) : null;
-  state.history.unshift({ date: new Date().toISOString(), sets: n, total: totalSets, minutes });
+  state.history.unshift({ date: new Date().toISOString(), routine: routineName(), sets: n, total: totalSets, minutes });
   state.history = state.history.slice(0, 60);
   resetSession();
 };
@@ -251,7 +359,7 @@ $('btn-history').onclick = () => {
   $('history-list').innerHTML = state.history.length
     ? state.history.map((h) => {
       const day = new Date(h.date).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'short' });
-      return `<li><strong>${day}</strong>${h.sets} de ${h.total} series${h.minutes ? ` · ${h.minutes} min` : ''}</li>`;
+      return `<li><strong>${day}</strong>${h.routine || 'Full Body'} · ${h.sets} de ${h.total} series${h.minutes ? ` · ${h.minutes} min` : ''}</li>`;
     }).join('')
     : '<li>Todavía no terminaste ningún entrenamiento.</li>';
   $('history').showModal();
@@ -275,11 +383,7 @@ function showInstall() {
   }
 }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  showInstall();
-});
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstall(); });
 $('install-btn').onclick = async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
@@ -298,8 +402,17 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 keepAwake();
 
+// Service worker: cuando se activa una versión nueva, recarga una vez para mostrarla.
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded || !hadController) return;
+    reloaded = true;
+    location.reload();
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));
 }
 
+renderPicker();
 render();

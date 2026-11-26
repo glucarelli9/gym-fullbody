@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Full Body</title>
-<meta name="description" content="Rutina full body intercalada arriba / abajo: series, pesos y descanso. Funciona sin internet.">
+<title>Gym GL</title>
+<meta name="description" content="Gym GL: rutinas full body, tren superior, piernas y más, con series, pesos, descanso y animaciones de cada ejercicio.">
 <meta name="theme-color" content="#0b0d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Full Body">
+<meta name="apple-mobile-web-app-title" content="Gym GL">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,9 +19,9 @@
 <header class="hero">
   <div class="hero-top">
     <div>
-      <p class="eyebrow" id="today"></p>
-      <h1>Full Body</h1>
-      <p class="hero-sub">Intercalado: arriba · abajo</p>
+      <p class="brand">GYM <span>GL</span></p>
+      <h1 id="title">Full Body</h1>
+      <p class="hero-sub"><span id="today"></span> · <span id="routine-desc"></span></p>
     </div>
     <div class="ring" id="ring" aria-label="Progreso">
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -31,15 +31,26 @@
       <span id="ring-text">0%</span>
     </div>
   </div>
+
+  <nav class="presets" id="presets" aria-label="Rutinas"></nav>
+  <div class="groups" id="groups" aria-label="Grupos musculares"></div>
+
   <div class="stats">
     <div><strong id="stat-ex">18</strong><span>ejercicios</span></div>
     <div><strong id="stat-sets">0/56</strong><span>series</span></div>
-    <div><strong id="stat-time">0'</strong><span>minutos</span></div>
+    <div><strong id="stat-time">0'</strong><span id="stat-time-label">minutos</span></div>
   </div>
-  <div class="legend">
-    <span class="tag up">Arriba</span>
-    <span class="tag down">Abajo</span>
-    <span class="tag core">Core</span>
+  <div class="settings">
+    <label class="rest-pick">⏱ Descanso
+      <select id="rest-mode">
+        <option value="rec">Recomendado</option>
+        <option value="45">45 s</option>
+        <option value="60">1 min</option>
+        <option value="90">1:30</option>
+        <option value="120">2 min</option>
+        <option value="180">3 min</option>
+      </select>
+    </label>
     <button class="link" id="btn-history">Historial →</button>
   </div>
 </header>
@@ -59,6 +70,7 @@
 <section class="finish">
   <button class="primary" id="btn-finish">Terminar entrenamiento</button>
   <button class="link muted" id="btn-reset">Reiniciar sin guardar</button>
+  <p class="version">Gym GL · v5</p>
 </section>
 
 <div class="timer" id="timer" hidden>
