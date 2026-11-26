@@ -1,10 +1,11 @@
 // Funciona sin internet: guarda la app entera la primera vez que se abre.
 // Al cambiar cualquier archivo, subir la versión para que los celulares bajen la nueva.
-const CACHE = 'fullbody-v3';
+const CACHE = 'fullbody-v4';
 const FILES = [
   './',
   './index.html',
   './style.css',
+  './fig.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

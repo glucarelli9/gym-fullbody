@@ -135,7 +135,32 @@ h1 {
 .ex h3 { margin: 2px 0 0; font-size: 1.12rem; letter-spacing: -0.01em; }
 .ex .meta { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
 .now { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #111; background: var(--zone); border-radius: 99px; padding: 3px 8px; margin-left: 6px; vertical-align: 2px; }
-.info { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-weight: 700; flex: none; }
+.fig-btn {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  margin: -4px -4px 0 0;
+  padding: 2px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+  transition: width 0.25s ease, height 0.25s ease;
+}
+.fig-btn::after {
+  content: "i";
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 700 10px/16px Georgia, serif;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.08);
+}
+.ex.open .fig-btn { width: 132px; height: 132px; }
+.ex.done .fig-btn { display: none; }
 .cue { color: #c3c8d1; font-size: 0.88rem; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
 .cue[hidden] { display: none; }
 
@@ -250,3 +275,19 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
   h1 { font-size: 2rem; }
   .timer-actions .round:first-child { display: none; }
 }
+
+/* ---------- Figuras de los ejercicios ---------- */
+.fig { display: block; width: 100%; height: 100%; }
+.fig line, .fig rect, .fig circle { vector-effect: non-scaling-stroke; }
+.f-floor { stroke: #2c3340; stroke-width: 2; }
+.f-prop { fill: #2a3140; }
+.f-prop-l { stroke: #2a3140; stroke-width: 3; }
+.f-prop-w { stroke: #3a4354; stroke-width: 5; stroke-linecap: round; }
+.f-rack { fill: #1e2430; }
+.f-cable { stroke: #5b6578; stroke-width: 1.5; }
+.f-body line { stroke: var(--fig, #eef0f3); stroke-width: 4.5; stroke-linecap: round; }
+.f-back line { stroke: var(--fig, #eef0f3); stroke-width: 4.5; stroke-linecap: round; opacity: 0.4; }
+.f-head { fill: var(--fig, #eef0f3); }
+.f-eq { fill: #0b0d12; stroke: var(--zone, #ff7a45); stroke-width: 2.5; }
+.f-pad { fill: var(--zone, #ff7a45); }
+.f-plate { stroke: var(--zone, #ff7a45); stroke-width: 5; stroke-linecap: round; }

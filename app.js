@@ -64,7 +64,7 @@ function card(it, i) {
         <h3>${it.name}<span class="now" hidden>Ahora</span></h3>
         <div class="meta">${it.sets} series × ${it.reps} · descanso ${fmt(it.rest)}</div>
       </div>
-      <button class="info" aria-label="Cómo se hace">?</button>
+      <button class="fig-btn" aria-label="Ver cómo se hace"></button>
     </div>
     <p class="cue" hidden>${it.cue}</p>
     <div class="body">
@@ -79,7 +79,10 @@ function card(it, i) {
       ${last ? `<div class="last">Última vez: <strong>${last} kg</strong></div>` : ''}`}
     </div>`;
 
-  el.querySelector('.info').onclick = () => { const c = el.querySelector('.cue'); c.hidden = !c.hidden; };
+  const figBtn = el.querySelector('.fig-btn');
+  const fig = typeof buildFigure === 'function' ? buildFigure(it.id) : null;
+  if (fig) { figBtn.append(fig); watchFigure(fig); } else figBtn.textContent = '?';
+  figBtn.onclick = () => { const c = el.querySelector('.cue'); c.hidden = !c.hidden; el.classList.toggle('open', !c.hidden); };
   // Tocar un ejercicio terminado lo vuelve a abrir (por si hay que corregir).
   el.querySelector('.ex-title').onclick = () => { if (el.classList.contains('done')) el.classList.remove('done'); };
 
