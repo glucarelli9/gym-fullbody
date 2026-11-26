@@ -127,12 +127,16 @@ const GROUPS = {
 
 const PRESETS = [
   { id: 'full', name: 'Full Body', desc: 'Todo el cuerpo, intercalado arriba y abajo', groups: ['quads', 'femoral', 'pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'pantorrillas', 'abdomen'] },
+  { id: 'push', name: 'Pecho + hombros + tríceps', desc: 'Día de empuje', groups: ['pecho', 'hombros', 'triceps'] },
+  { id: 'pull', name: 'Espalda + bíceps', desc: 'Día de tirón, con abdomen', groups: ['espalda', 'biceps', 'abdomen'] },
+  { id: 'legs', name: 'Piernas + glúteos', desc: 'Cuádriceps, femoral, glúteos y pantorrillas', groups: ['quads', 'femoral', 'gluteo', 'pantorrillas'] },
   { id: 'upper', name: 'Tren superior', desc: 'Pecho, espalda, hombros y brazos', groups: ['pecho', 'espalda', 'hombros', 'biceps', 'triceps'] },
-  { id: 'legs', name: 'Piernas', desc: 'Cuádriceps, femoral, glúteos y pantorrillas', groups: ['quads', 'femoral', 'gluteo', 'pantorrillas'] },
-  { id: 'push', name: 'Empuje', desc: 'Pecho, hombros y tríceps', groups: ['pecho', 'hombros', 'triceps'] },
-  { id: 'pull', name: 'Tirón', desc: 'Espalda, bíceps y abdomen', groups: ['espalda', 'biceps', 'abdomen'] },
-  { id: 'arms', name: 'Brazos', desc: 'Bíceps, tríceps y hombros', groups: ['biceps', 'triceps', 'hombros'] },
+  { id: 'chestarms', name: 'Pecho + brazos', desc: 'Pecho, bíceps y tríceps', groups: ['pecho', 'biceps', 'triceps'] },
+  { id: 'arms', name: 'Hombros + brazos', desc: 'Hombros, bíceps y tríceps', groups: ['hombros', 'biceps', 'triceps'] },
 ];
+
+// Qué conviene después de cada entrenamiento (rotación empuje → tirón → piernas → full body).
+const NEXT = { full: 'push', push: 'pull', pull: 'legs', legs: 'full', upper: 'legs', chestarms: 'pull', arms: 'legs', custom: 'full' };
 
 const ZONE = { up: 'Arriba', down: 'Abajo', core: 'Core' };
 const zoneOf = (it) => GROUPS[it.group].zone;
@@ -186,51 +190,119 @@ const TRING = 2 * Math.PI * 28;
 $('ring-fg').style.strokeDasharray = RING;
 $('timer-fg').style.strokeDasharray = TRING;
 
-// ---------- Selector de rutina ----------
-function renderPicker() {
-  const nav = $('presets');
-  nav.innerHTML = '';
-  for (const p of [...PRESETS, { id: 'custom', name: 'A medida' }]) {
-    const b = document.createElement('button');
-    b.className = 'preset' + (state.preset === p.id ? ' on' : '');
-    b.textContent = p.name;
-    b.onclick = () => {
-      if (p.id === 'custom') { state.preset = 'custom'; save(); renderPicker(); return; }
-      setGroups(p.groups, p.id);
-    };
-    nav.append(b);
-  }
-  const box = $('groups');
-  box.innerHTML = '';
-  for (const [id, g] of Object.entries(GROUPS)) {
-    const b = document.createElement('button');
-    b.className = `gchip ${g.zone}` + (state.groups.includes(id) ? ' on' : '');
-    b.textContent = g.name;
-    b.onclick = () => {
-      const next = state.groups.includes(id) ? state.groups.filter((x) => x !== id) : [...state.groups, id];
-      if (!next.length) return;
-      const match = PRESETS.find((p) => p.groups.length === next.length && p.groups.every((x) => next.includes(x)));
-      setGroups(next, match ? match.id : 'custom');
-    };
-    box.append(b);
-  }
-  const p = PRESETS.find((x) => x.id === state.preset);
-  $('routine-desc').textContent = p ? p.desc : 'Tocá los grupos que querés entrenar hoy';
-  $('title').textContent = routineName();
+// ---------- Pantalla de inicio ----------
+const presetById = (id) => PRESETS.find((p) => p.id === id);
+const estimate = (groups) => buildBlocks(groups).flatMap((b) => b.items).reduce((t, it) => t + it.sets * (40 + restOf(it)), 0);
+const countEx = (groups) => buildBlocks(groups).reduce((n, b) => n + b.items.length, 0);
+let customSel = [];
+
+function daysAgo(iso) {
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`;
 }
 
-function setGroups(groups, presetId) {
-  if (anyProgress() && !confirm('¿Cambiar de rutina? Se borran las series que marcaste hoy.')) return;
-  state.groups = groups;
-  state.preset = presetId;
-  state.done = {};
-  state.startedAt = null;
-  state.active = null;
-  save();
-  stopTimer();
-  renderPicker();
-  render();
+function groupDots(groups) {
+  return groups.map((g) => `<span class="dot ${GROUPS[g].zone}">${GROUPS[g].name}</span>`).join('');
 }
+
+function recommendation() {
+  const last = state.history[0];
+  if (!last) return { preset: presetById('full'), why: 'Para arrancar, todo el cuerpo.' };
+  const lastPreset = PRESETS.find((p) => p.name === last.routine || p.id === last.preset);
+  const id = NEXT[lastPreset ? lastPreset.id : 'custom'];
+  return { preset: presetById(id), why: `La última vez hiciste ${last.routine} (${daysAgo(last.date)}).` };
+}
+
+function renderHome() {
+  // Entrenamiento en curso
+  const n = ROUTINE.reduce((acc, it) => acc + doneCount(it), 0);
+  $('resume').innerHTML = anyProgress()
+    ? `<button class="resume"><span>Entrenamiento en curso</span><strong>${routineName()}</strong><em>${n} de ${totalSets} series · Seguir →</em></button>`
+    : '';
+  const resumeBtn = $('resume').querySelector('button');
+  if (resumeBtn) resumeBtn.onclick = () => show('workout');
+
+  // Recomendado
+  const r = recommendation();
+  $('reco').innerHTML = `
+    <button class="reco ${r.preset.id}">
+      <span class="reco-tag">⭐ Recomendado hoy</span>
+      <strong>${r.preset.name}</strong>
+      <span class="reco-why">${r.why}</span>
+      <span class="reco-groups">${groupDots(r.preset.groups)}</span>
+      <span class="reco-go">${countEx(r.preset.groups)} ejercicios · ~${Math.round(estimate(r.preset.groups) / 60)} min <b>Empezar →</b></span>
+    </button>`;
+  $('reco').querySelector('button').onclick = () => startRoutine(r.preset.groups, r.preset.id);
+
+  // Opciones
+  const box = $('options');
+  box.innerHTML = '';
+  for (const p of PRESETS) {
+    const b = document.createElement('button');
+    b.className = 'option-card';
+    b.innerHTML = `
+      <strong>${p.name}</strong>
+      <span class="oc-desc">${p.desc}</span>
+      <span class="oc-groups">${groupDots(p.groups)}</span>
+      <span class="oc-meta">${countEx(p.groups)} ejercicios · ~${Math.round(estimate(p.groups) / 60)} min</span>`;
+    b.onclick = () => startRoutine(p.groups, p.id);
+    box.append(b);
+  }
+
+  // Armar la mía
+  const cg = $('custom-groups');
+  cg.innerHTML = '';
+  for (const [id, g] of Object.entries(GROUPS)) {
+    const b = document.createElement('button');
+    b.className = `gchip ${g.zone}` + (customSel.includes(id) ? ' on' : '');
+    b.textContent = g.name;
+    b.onclick = () => {
+      customSel = customSel.includes(id) ? customSel.filter((x) => x !== id) : [...customSel, id];
+      renderHome();
+    };
+    cg.append(b);
+  }
+  const cs = $('custom-start');
+  cs.disabled = customSel.length === 0;
+  cs.textContent = customSel.length
+    ? `Empezar · ${countEx(customSel)} ejercicios · ~${Math.round(estimate(customSel) / 60)} min`
+    : 'Elegí al menos un grupo';
+}
+
+$('custom-start').onclick = () => {
+  if (!customSel.length) return;
+  const match = PRESETS.find((p) => p.groups.length === customSel.length && p.groups.every((x) => customSel.includes(x)));
+  startRoutine(customSel, match ? match.id : 'custom');
+};
+
+function startRoutine(groups, presetId) {
+  const same = presetId === state.preset && groups.length === state.groups.length && groups.every((g) => state.groups.includes(g));
+  if (anyProgress() && !same) {
+    if (!confirm(`Tenés ${routineName()} a medias. ¿Empezar ${presetId === 'custom' ? 'otra rutina' : presetById(presetId).name} y borrar lo de hoy?`)) return;
+  }
+  if (!same) {
+    state.groups = [...groups];
+    state.preset = presetId;
+    state.done = {};
+    state.startedAt = null;
+    state.active = null;
+    stopTimer();
+  }
+  save();
+  render();
+  show('workout');
+}
+
+function show(screen) {
+  $('home').hidden = screen !== 'home';
+  $('workout').hidden = screen !== 'workout';
+  if (screen === 'home') { renderHome(); $('nowbar').hidden = true; }
+  else { const p = presetById(state.preset); $('title').textContent = routineName(); $('routine-desc').textContent = p ? p.desc : GROUPS_TXT(); refresh(); }
+  window.scrollTo(0, 0);
+}
+const GROUPS_TXT = () => state.groups.map((g) => GROUPS[g].name).join(', ');
+
+$('btn-home').onclick = () => show('home');
 
 $('rest-mode').value = state.restMode;
 $('rest-mode').onchange = (e) => { state.restMode = e.target.value; save(); render(); };
@@ -448,7 +520,7 @@ function updateNowbar(current, started) {
 }
 
 function showNowbar() {
-  $('nowbar').hidden = !(nowItem && nowStarted && !nowCardVisible);
+  $('nowbar').hidden = !(nowItem && nowStarted && !nowCardVisible) || $('workout').hidden;
 }
 
 $('nowbar-go').onclick = () => scrollToCurrent();
@@ -570,14 +642,15 @@ $('btn-finish').onclick = () => {
   if (!confirm(`¿Terminar? Hiciste ${n} de ${totalSets} series.`)) return;
   for (const it of ROUTINE) if (state.weights[it.id]) state.lastWeights[it.id] = state.weights[it.id];
   const minutes = state.startedAt ? Math.round((Date.now() - state.startedAt) / 60000) : null;
-  state.history.unshift({ date: new Date().toISOString(), routine: routineName(), sets: n, total: totalSets, minutes });
+  state.history.unshift({ date: new Date().toISOString(), routine: routineName(), preset: state.preset, sets: n, total: totalSets, minutes });
   state.history = state.history.slice(0, 60);
   resetSession();
+  show('home');
 };
 
 $('btn-reset').onclick = () => { if (confirm('¿Borrar las series de hoy sin guardar?')) resetSession(); };
 
-$('btn-history').onclick = () => {
+const openHistory = () => {
   $('history-list').innerHTML = state.history.length
     ? state.history.map((h) => {
       const day = new Date(h.date).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'short' });
@@ -586,6 +659,8 @@ $('btn-history').onclick = () => {
     : '<li>Todavía no terminaste ningún entrenamiento.</li>';
   $('history').showModal();
 };
+$('btn-history').onclick = openHistory;
+$('btn-history-home').onclick = openHistory;
 $('history-close').onclick = () => $('history').close();
 
 // ---------- Instalar (PWA) ----------
@@ -636,5 +711,5 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));
 }
 
-renderPicker();
 render();
+show(anyProgress() ? 'workout' : 'home');

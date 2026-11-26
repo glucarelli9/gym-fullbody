@@ -16,10 +16,42 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<section class="home" id="home" hidden>
+  <p class="brand">GYM <span>GL</span></p>
+  <h1 class="hello">Hola 👋</h1>
+  <p class="hello-sub">¿Qué querés entrenar hoy?</p>
+
+<aside class="install" id="install" hidden>
+    <div class="install-icon"><img src="icons/icon-192.png" alt=""></div>
+    <div class="install-text">
+      <strong>Instalala en tu celular</strong>
+      <span id="install-how">Funciona sin internet, como una app.</span>
+    </div>
+    <button class="pill" id="install-btn" hidden>Instalar</button>
+    <button class="x" id="install-close" aria-label="Cerrar">×</button>
+  </aside>
+
+  <div id="resume"></div>
+  <div id="reco"></div>
+
+  <h2 class="home-h">Elegí tu entrenamiento</h2>
+  <div class="options" id="options"></div>
+
+  <h2 class="home-h">Armar la mía</h2>
+  <p class="home-p">Tocá los músculos que querés hacer. La app pone 2 ejercicios por grupo e intercala arriba y abajo.</p>
+  <div class="groups" id="custom-groups"></div>
+  <button class="primary" id="custom-start" disabled>Elegí al menos un grupo</button>
+
+  <div class="home-foot">
+    <button class="link" id="btn-history-home">Historial →</button>
+  </div>
+</section>
+
+<div id="workout" hidden>
 <header class="hero">
   <div class="hero-top">
     <div>
-      <p class="brand">GYM <span>GL</span></p>
+      <button class="back" id="btn-home">‹ Inicio</button>
       <h1 id="title">Full Body</h1>
       <p class="hero-sub"><span id="today"></span> · <span id="routine-desc"></span></p>
     </div>
@@ -32,8 +64,6 @@
     </div>
   </div>
 
-  <nav class="presets" id="presets" aria-label="Rutinas"></nav>
-  <div class="groups" id="groups" aria-label="Grupos musculares"></div>
 
   <div class="stats">
     <div><strong id="stat-ex">18</strong><span>ejercicios</span></div>
@@ -55,15 +85,7 @@
   </div>
 </header>
 
-<aside class="install" id="install" hidden>
-  <div class="install-icon"><img src="icons/icon-192.png" alt=""></div>
-  <div class="install-text">
-    <strong>Instalala en tu celular</strong>
-    <span id="install-how">Funciona sin internet, como una app.</span>
-  </div>
-  <button class="pill" id="install-btn" hidden>Instalar</button>
-  <button class="x" id="install-close" aria-label="Cerrar">×</button>
-</aside>
+
 
 <div class="nowbar" id="nowbar" hidden>
   <button class="nowbar-main" id="nowbar-go">
@@ -79,8 +101,9 @@
 <section class="finish">
   <button class="primary" id="btn-finish">Terminar entrenamiento</button>
   <button class="link muted" id="btn-reset">Reiniciar sin guardar</button>
-  <p class="version">Gym GL · v8</p>
+  <p class="version">Gym GL · v9</p>
 </section>
+</div>
 
 <div class="timer" id="timer" hidden>
   <div class="timer-ring">
