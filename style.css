@@ -395,3 +395,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
 
 .back { color: var(--muted); font-weight: 700; font-size: 0.9rem; padding: 4px 0; margin-bottom: 2px; }
 .home .install { margin: 0 0 12px; }
+
+.option.taken { opacity: 0.4; }
+#swap { max-height: 86vh; overflow-y: auto; }
+.nofig { display: grid; place-items: center; }
+.nofig::before { content: "💪"; font-size: 2rem; opacity: 0.6; }
+.option-fig.nofig::before { font-size: 1.4rem; }
