@@ -108,6 +108,46 @@ const FIGS = {
     a: { H: [50, 14], S: [50, 24], E: [50, 39], W: [51, 53], P: [49, 53], K: [58, 71], A: [58, 91], T: [65, 92], K2: [39, 67], A2: [27, 58], T2: [21, 56], X: [51, 54] },
     b: { H: [48, 30], S: [47, 40], E: [47, 55], W: [48, 69], P: [45, 68], K: [62, 73], A: [58, 91], T: [65, 92], K2: [37, 84], A2: [27, 59], T2: [21, 56], X: [48, 70] },
   },
+  extension: {
+    props: FLOOR + SEAT(28, 60, 24) + '<rect x="27" y="30" width="5" height="30" rx="2" class="f-prop"/>', eq: 'pad',
+    a: { H: [37, 25], S: [37, 35], E: [41, 48], W: [47, 60], P: [40, 60], K: [57, 60], A: [58, 83], T: [65, 86], X: [61, 80] },
+    b: { H: [37, 25], S: [37, 35], E: [41, 48], W: [47, 60], P: [40, 60], K: [57, 60], A: [80, 57], T: [83, 51], X: [79, 61] },
+  },
+  dominadas: {
+    props: '<line x1="20" y1="14" x2="80" y2="14" class="f-prop-w"/>', eq: null,
+    a: { H: [52, 26], S: [50, 34], E: [50, 24], W: [50, 15], P: [50, 62], K: [48, 79], A: [42, 92], T: [46, 96], X: [0, 0] },
+    b: { H: [53, 13], S: [50, 23], E: [42, 30], W: [50, 15], P: [50, 51], K: [48, 68], A: [42, 81], T: [46, 85], X: [0, 0] },
+  },
+  fondos: {
+    props: FLOOR + '<line x1="40" y1="48" x2="80" y2="48" class="f-prop-w"/><line x1="76" y1="48" x2="76" y2="93" class="f-prop-l"/>', eq: null,
+    a: { H: [51, 17], S: [50, 27], E: [51, 38], W: [52, 48], P: [48, 56], K: [45, 72], A: [36, 79], T: [33, 83], X: [0, 0] },
+    b: { H: [59, 31], S: [55, 40], E: [43, 41], W: [52, 48], P: [45, 64], K: [41, 79], A: [32, 85], T: [29, 89], X: [0, 0] },
+  },
+  crunch: {
+    props: FLOOR, eq: null,
+    a: { H: [21, 85], S: [30, 87], E: [36, 81], W: [41, 84], P: [52, 89], K: [65, 73], A: [75, 89], T: [81, 91], X: [0, 0] },
+    b: { H: [30, 70], S: [36, 77], E: [42, 72], W: [46, 77], P: [52, 89], K: [65, 73], A: [75, 89], T: [81, 91], X: [0, 0] },
+  },
+  'remo-polea': {
+    props: FLOOR + SEAT(18, 77, 30) + '<rect x="78" y="60" width="5" height="20" rx="2" class="f-prop"/><rect x="88" y="40" width="6" height="53" class="f-rack"/>', eq: 'cable', anchor: [88, 64],
+    a: { H: [44, 43], S: [41, 53], E: [53, 59], W: [65, 63], P: [34, 77], K: [56, 66], A: [74, 73], T: [78, 67], X: [65, 63] },
+    b: { H: [39, 42], S: [37, 52], E: [25, 60], W: [40, 63], P: [34, 77], K: [56, 66], A: [74, 73], T: [78, 67], X: [40, 63] },
+  },
+  'curl-sentado': {
+    props: FLOOR + SEAT(28, 60, 24) + '<rect x="27" y="30" width="5" height="30" rx="2" class="f-prop"/><rect x="50" y="53" width="12" height="4" rx="2" class="f-prop"/>', eq: 'pad',
+    a: { H: [37, 25], S: [37, 35], E: [41, 48], W: [47, 60], P: [40, 60], K: [57, 60], A: [80, 57], T: [83, 51], X: [79, 61] },
+    b: { H: [37, 25], S: [37, 35], E: [41, 48], W: [47, 60], P: [40, 60], K: [57, 60], A: [55, 83], T: [61, 87], X: [59, 80] },
+  },
+  puente: {
+    props: FLOOR, eq: null,
+    a: { H: [15, 87], S: [24, 89], E: [32, 90], W: [40, 90], P: [46, 89], K: [62, 74], A: [68, 90], T: [75, 91], X: [46, 85] },
+    b: { H: [15, 87], S: [24, 88], E: [32, 90], W: [40, 90], P: [45, 73], K: [62, 70], A: [68, 90], T: [75, 91], X: [45, 69] },
+  },
+  flexiones: {
+    props: '<line x1="4" y1="81" x2="96" y2="81" class="f-floor"/>', eq: null,
+    a: { H: [18, 54], S: [26, 58], E: [27, 69], W: [27, 80], P: [54, 64], K: [71, 70], A: [87, 75], T: [89, 80], X: [0, 0] },
+    b: { H: [18, 70], S: [26, 73], E: [37, 71], W: [27, 80], P: [54, 75], K: [71, 77], A: [87, 78], T: [89, 80], X: [0, 0] },
+  },
 };
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -116,9 +156,9 @@ const setLine = (l, p, q) => { l.setAttribute('x1', p[0]); l.setAttribute('y1', 
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const mirror = (p, cx) => [2 * cx - p[0], p[1]];
 
-function buildFigure(id) {
-  const def = FIGS[id];
-  if (!def) return null;
+function buildFigure(id, eqOverride) {
+  if (!FIGS[id]) return null;
+  const def = eqOverride === undefined ? FIGS[id] : { ...FIGS[id], eq: eqOverride };
   const svg = document.createElementNS(SVGNS, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('class', 'fig');

@@ -70,7 +70,7 @@
 <section class="finish">
   <button class="primary" id="btn-finish">Terminar entrenamiento</button>
   <button class="link muted" id="btn-reset">Reiniciar sin guardar</button>
-  <p class="version">Gym GL · v6</p>
+  <p class="version">Gym GL · v7</p>
 </section>
 
 <div class="timer" id="timer" hidden>
@@ -98,6 +98,17 @@
     <button class="x" id="history-close" aria-label="Cerrar">×</button>
   </div>
   <ul id="history-list"></ul>
+</dialog>
+
+<dialog id="swap">
+  <div class="dialog-head">
+    <div>
+      <h2>Cambiar ejercicio</h2>
+      <p class="dialog-sub" id="swap-sub"></p>
+    </div>
+    <button class="x" id="swap-close" aria-label="Cerrar">×</button>
+  </div>
+  <div id="swap-list"></div>
 </dialog>
 
 <script src="fig.js"></script>

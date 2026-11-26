@@ -27,6 +27,91 @@ const EXERCISES = [
   { id: 'frances', group: 'triceps', name: 'Press francés', sets: 3, reps: '8–12', rest: 60, cue: 'Acostado, bajá la barra Z hacia la frente moviendo solo los codos.' },
 ];
 
+// Alternativas por ejercicio (mismo músculo). Heredan series, repeticiones y descanso salvo que digan otra cosa.
+// `fig` es la figura que se dibuja y `eq` cambia el peso (db = mancuernas, bar = barra).
+const ALTS = {
+  sentadilla: [
+    { id: 'smith', name: 'Sentadilla en máquina Smith', fig: 'sentadilla', cue: 'La barra va guiada: pies un poco adelante de la barra, bajá controlado hasta 90° o más.' },
+    { id: 'goblet', name: 'Sentadilla goblet', fig: 'sentadilla', eq: 'db-v', reps: '10–12', rest: 90, cue: 'Mancuerna pegada al pecho, codos adentro de las rodillas, bajá con el torso erguido.' },
+  ],
+  prensa: [
+    { id: 'extension', name: 'Extensión de cuádriceps', fig: 'extension', reps: '12–15', rest: 60, cue: 'Espalda pegada al respaldo, extendé las piernas del todo y bajá lento.' },
+    { id: 'zancadas', name: 'Zancadas con mancuernas', fig: 'bulgara', eq: 'db-v', reps: '10 por pierna', rest: 75, cue: 'Paso largo adelante, bajá hasta que la rodilla de atrás casi toque el piso y volvé.' },
+  ],
+  banca: [
+    { id: 'banca-mancuernas', name: 'Press plano con mancuernas', fig: 'banca', eq: 'db', reps: '8–10', cue: 'Bajá las mancuernas a los costados del pecho con los codos a 45° y subí juntándolas.' },
+    { id: 'press-maquina', name: 'Press de pecho en máquina', fig: 'banca', reps: '8–12', rest: 90, cue: 'Asiento con las manijas a la altura del pecho. Empujá sin despegar la espalda.' },
+    { id: 'flexiones', name: 'Flexiones de brazos', fig: 'flexiones', reps: 'al fallo', rest: 75, noWeight: true, cue: 'Manos un poco más anchas que los hombros, cuerpo recto, bajá hasta casi tocar el piso con el pecho.' },
+  ],
+  inclinado: [
+    { id: 'inclinado-barra', name: 'Press inclinado con barra', fig: 'inclinado', eq: 'bar', cue: 'Banco a 30°, la barra baja a la parte alta del pecho.' },
+    { id: 'inclinado-maquina', name: 'Press inclinado en máquina', fig: 'inclinado', eq: null, cue: 'Empujá hacia arriba y adelante sin despegar la espalda.' },
+  ],
+  rumano: [
+    { id: 'rumano-mancuernas', name: 'Peso muerto rumano con mancuernas', fig: 'rumano', eq: 'db-v', cue: 'Igual que con barra: cadera atrás, mancuernas pegadas a las piernas, espalda recta.' },
+    { id: 'curl-femoral-sentado', name: 'Curl femoral sentado', fig: 'curl-sentado', reps: '10–15', rest: 75, cue: 'Muslos trabados con la almohadilla, llevá los talones hacia abajo y atrás.' },
+    { id: 'puente', name: 'Puente de glúteo en el piso', fig: 'puente', reps: '12–15', rest: 60, cue: 'Acostado boca arriba, pies apoyados, subí la cadera apretando glúteos y femorales.' },
+  ],
+  'curl-femoral': [
+    { id: 'curl-femoral-sentado2', name: 'Curl femoral sentado', fig: 'curl-sentado', cue: 'Muslos trabados con la almohadilla, llevá los talones hacia abajo y atrás.' },
+    { id: 'rumano-liviano', name: 'Rumano con mancuernas liviano', fig: 'rumano', eq: 'db-v', reps: '12–15', cue: 'Peso liviano y lento, buscando estirar el femoral.' },
+  ],
+  jalon: [
+    { id: 'dominadas', name: 'Dominadas', fig: 'dominadas', reps: 'al fallo', rest: 120, noWeight: true, cue: 'Colgado con agarre ancho, subí hasta pasar el mentón por la barra. Si no salen, usá la máquina asistida.' },
+    { id: 'jalon-cerrado', name: 'Jalón con agarre cerrado', fig: 'jalon', cue: 'Manija en V, llevala al pecho con los codos pegados al cuerpo.' },
+  ],
+  remo: [
+    { id: 'remo-mancuerna', name: 'Remo con mancuerna a una mano', fig: 'remo', eq: 'db-v', reps: '10 por brazo', cue: 'Rodilla y mano apoyadas en el banco, llevá la mancuerna a la cadera.' },
+    { id: 'remo-polea', name: 'Remo sentado en polea', fig: 'remo-polea', reps: '10–12', cue: 'Espalda recta, llevá la manija al ombligo juntando las escápulas.' },
+  ],
+  militar: [
+    { id: 'militar-barra', name: 'Press militar con barra', fig: 'militar', eq: 'bar', cue: 'La barra sale desde la clavícula y sube por delante de la cara.' },
+    { id: 'militar-maquina', name: 'Press de hombros en máquina', fig: 'militar', eq: null, cue: 'Empujá hacia arriba sin trabar los codos.' },
+  ],
+  laterales: [
+    { id: 'laterales-polea', name: 'Elevación lateral en polea', fig: 'laterales', cue: 'De costado a la polea, subí el brazo hasta la altura del hombro.' },
+    { id: 'laterales-maquina', name: 'Elevación lateral en máquina', fig: 'laterales', eq: null, cue: 'Codos contra las almohadillas, subí hasta la altura de los hombros.' },
+  ],
+  'curl-barra': [
+    { id: 'curl-mancuernas', name: 'Curl con mancuernas', fig: 'curl-barra', eq: 'db', cue: 'Girá la palma hacia arriba al subir. Codos quietos.' },
+    { id: 'curl-polea', name: 'Curl en polea', fig: 'curl-barra', eq: null, cue: 'Tensión constante: subí y bajá lento sin mover los codos.' },
+  ],
+  martillo: [
+    { id: 'concentrado', name: 'Curl concentrado', fig: 'martillo', cue: 'Sentado, codo apoyado en la cara interna del muslo, subí lento.' },
+    { id: 'martillo-cuerda', name: 'Curl martillo en polea con cuerda', fig: 'martillo', eq: null, cue: 'Cuerda abajo, palmas mirándose, subí sin mover los codos.' },
+  ],
+  polea: [
+    { id: 'polea-cuerda', name: 'Extensión en polea con cuerda', fig: 'polea', cue: 'Abajo separá las puntas de la cuerda para apretar más el tríceps.' },
+    { id: 'fondos', name: 'Fondos en paralelas', fig: 'fondos', reps: 'al fallo', rest: 90, noWeight: true, cue: 'Torso erguido, bajá hasta 90° en los codos y subí sin trabar.' },
+  ],
+  frances: [
+    { id: 'tras-nuca', name: 'Extensión tras nuca con mancuerna', fig: 'frances', eq: 'db-v', cue: 'Sentado, mancuerna detrás de la cabeza, extendé los brazos hacia arriba con los codos quietos.' },
+    { id: 'fondos-banco', name: 'Fondos en banco', fig: 'fondos', reps: '10–15', noWeight: true, cue: 'Manos en el borde del banco, bajá doblando los codos hacia atrás.' },
+  ],
+  'talones-pie': [
+    { id: 'talones-prensa', name: 'Talones en prensa', fig: 'prensa', cue: 'Solo las puntas de los pies en la plataforma, empujá con los tobillos.' },
+  ],
+  'talones-sentado': [
+    { id: 'talones-una-pierna', name: 'Talones a una pierna con mancuerna', fig: 'talones-pie', reps: '12 por pierna', cue: 'Parado en un escalón, una pierna por vez, subí y bajá completo.' },
+  ],
+  plancha: [
+    { id: 'crunch', name: 'Abdominales en el piso', fig: 'crunch', reps: '15–20', cue: 'Rodillas flexionadas, subí los hombros del piso apretando el abdomen. Sin tirar del cuello.' },
+    { id: 'plancha-lateral', name: 'Plancha lateral', fig: 'plancha', reps: '30 s por lado', cue: 'Apoyado en un antebrazo, cuerpo recto de costado, cadera arriba.' },
+  ],
+  'piernas-colgado': [
+    { id: 'crunch-inverso', name: 'Crunch inverso en el piso', fig: 'crunch', reps: '12–15', cue: 'Acostado, llevá las rodillas al pecho despegando la cadera del piso.' },
+    { id: 'rodillas-paralelas', name: 'Elevación de rodillas en paralelas', fig: 'piernas-colgado', cue: 'Antebrazos apoyados, subí las rodillas al pecho sin balancearte.' },
+  ],
+  'hip-thrust': [
+    { id: 'hip-thrust-maquina', name: 'Hip thrust en máquina', fig: 'hip-thrust', cue: 'Mismo movimiento con la máquina: subí la cadera y apretá arriba.' },
+    { id: 'puente-gluteo', name: 'Puente de glúteo con barra en el piso', fig: 'puente', eq: 'bar', reps: '12–15', cue: 'Espalda en el piso, barra sobre la cadera, subí apretando glúteos.' },
+  ],
+  bulgara: [
+    { id: 'zancadas-gluteo', name: 'Zancadas hacia atrás', fig: 'bulgara', cue: 'Paso largo hacia atrás, torso un poco inclinado adelante para cargar el glúteo.' },
+    { id: 'step-up', name: 'Subidas al banco (step-up)', fig: 'bulgara', reps: '10 por pierna', cue: 'Subí al banco empujando con el talón de la pierna de adelante.' },
+  ],
+};
+
 const GROUPS = {
   pecho: { name: 'Pecho', zone: 'up' },
   espalda: { name: 'Espalda', zone: 'up' },
@@ -65,7 +150,13 @@ function buildBlocks(groups) {
     if (other.length) order.push(other.shift());
     if (up.length) order.push(up.shift());
   }
-  return order.map((g) => ({ group: g, items: EXERCISES.filter((e) => e.group === g) }));
+  return order.map((g) => ({ group: g, items: EXERCISES.filter((e) => e.group === g).map(effective) }));
+}
+
+// Ejercicio que se hace en ese lugar: el original o la alternativa elegida (se recuerda).
+function effective(base) {
+  const alt = (ALTS[base.id] || []).find((a) => a.id === state.swaps[base.id]);
+  return alt ? { ...base, fig: undefined, eq: undefined, noWeight: base.noWeight, ...alt, slot: base.id } : { ...base, slot: base.id };
 }
 
 // ---------- Estado ----------
@@ -73,7 +164,7 @@ const KEY = 'fullbody-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const state = Object.assign({
   done: {}, weights: {}, lastWeights: {}, history: [], startedAt: null, hideInstall: false,
-  preset: 'full', groups: PRESETS[0].groups, restMode: 'rec',
+  preset: 'full', groups: PRESETS[0].groups, restMode: 'rec', swaps: {},
 }, load());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin almacenamiento */ } };
 
@@ -177,7 +268,7 @@ function card(it, i) {
   const zone = zoneOf(it);
   const el = document.createElement('article');
   el.className = `ex ${zone}`;
-  el.id = `ex-${it.id}`;
+  el.id = `ex-${it.slot}`;
   const last = state.lastWeights[it.id];
   el.innerHTML = `
     <div class="ex-head">
@@ -188,6 +279,7 @@ function card(it, i) {
         <div class="chips">
           <span class="chip">${it.sets} × ${it.reps}</span>
           <button class="chip rest" aria-label="Arrancar descanso">⏱ ${fmt(restOf(it))} descanso</button>
+          ${ALTS[it.slot] ? '<button class="chip swap">⇄ Cambiar</button>' : ''}
         </div>
       </div>
     </div>
@@ -207,8 +299,10 @@ function card(it, i) {
       ${last ? `<div class="last">Última vez: <strong>${last} kg</strong></div>` : ''}`}
     </div>`;
 
-  const fig = typeof buildFigure === 'function' ? buildFigure(it.id) : null;
+  const fig = typeof buildFigure === 'function' ? buildFigure(it.fig || it.slot, it.eq) : null;
   if (fig) { el.querySelector('.fig-box').append(fig); watchFigure(fig); }
+  const swapBtn = el.querySelector('.swap');
+  if (swapBtn) swapBtn.onclick = (e) => { e.stopPropagation(); openSwap(it); };
   // Tocar un ejercicio terminado lo vuelve a abrir (por si hay que corregir).
   el.querySelector('.ex-head').onclick = () => { if (el.classList.contains('done')) el.classList.remove('done'); };
   el.querySelector('.rest').onclick = (e) => { e.stopPropagation(); startTimer(restOf(it), null, it.name); };
@@ -261,7 +355,7 @@ function refresh() {
   const n = ROUTINE.reduce((acc, it) => acc + doneCount(it), 0);
   const current = nextExercise();
   for (const it of ROUTINE) {
-    const el = $(`ex-${it.id}`);
+    const el = $(`ex-${it.slot}`);
     el.classList.toggle('done', isDone(it));
     el.classList.toggle('current', it === current);
     el.querySelector('.now').hidden = !(it === current && n > 0);
@@ -292,8 +386,38 @@ setInterval(updateMinutes, 30000);
 
 function scrollToCurrent() {
   const cur = nextExercise();
-  if (cur) $(`ex-${cur.id}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (cur) $(`ex-${cur.slot}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+
+// ---------- Cambiar ejercicio ----------
+function openSwap(current) {
+  const base = EXERCISES.find((e) => e.id === current.slot);
+  const options = [{ ...base, slot: base.id }, ...ALTS[base.id].map((a) => ({ ...base, fig: undefined, eq: undefined, ...a, slot: base.id }))];
+  $('swap-sub').textContent = `${GROUPS[base.group].name} · elegí con qué lo reemplazás`;
+  const list = $('swap-list');
+  list.innerHTML = '';
+  for (const op of options) {
+    const b = document.createElement('button');
+    b.className = 'option' + (op.id === current.id ? ' on' : '');
+    b.innerHTML = `<div class="option-fig"></div><div><strong>${op.name}</strong><span>${op.sets} × ${op.reps}${op.id === base.id ? ' · original' : ''}</span></div>`;
+    const fig = typeof buildFigure === 'function' ? buildFigure(op.fig || op.slot, op.eq) : null;
+    if (fig) { b.querySelector('.option-fig').append(fig); watchFigure(fig); }
+    b.onclick = () => {
+      if (op.id !== current.id) {
+        if (doneCount(current) > 0 && !confirm('Ya marcaste series de este ejercicio. ¿Cambiarlo igual?')) return;
+        delete state.done[current.id];
+        if (op.id === base.id) delete state.swaps[base.id]; else state.swaps[base.id] = op.id;
+        save();
+        render();
+      }
+      $('swap').close();
+    };
+    list.append(b);
+  }
+  $('swap').showModal();
+}
+$('swap-close').onclick = () => $('swap').close();
 
 // ---------- Descanso ----------
 let timerEnd = 0;
