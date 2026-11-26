@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Full Body</title>
+<meta name="description" content="Rutina full body para el gym: 2 ejercicios por grupo muscular, series, pesos y descanso.">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Full Body">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Full Body</h1>
+    <p class="sub" id="subtitle">2 ejercicios por grupo muscular</p>
+  </div>
+  <button class="ghost" id="btn-history" aria-label="Historial">Historial</button>
+</header>
+
+<div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+<p class="progress-text" id="progress-text"></p>
+
+<main id="routine"></main>
+
+<section class="finish">
+  <button class="primary" id="btn-finish">Terminar entrenamiento</button>
+  <button class="ghost small" id="btn-reset">Reiniciar sin guardar</button>
+  <p class="tip">Tocá cada serie al terminarla: arranca el descanso solo. El peso que anotes queda guardado para la próxima.</p>
+</section>
+
+<div class="timer" id="timer" hidden>
+  <div>
+    <span class="timer-label">Descanso</span>
+    <span class="timer-time" id="timer-time">1:30</span>
+  </div>
+  <div class="timer-actions">
+    <button class="ghost small" id="timer-minus">−15</button>
+    <button class="ghost small" id="timer-plus">+15</button>
+    <button class="ghost small" id="timer-skip">Saltar</button>
+  </div>
+</div>
+
+<dialog id="history">
+  <div class="dialog-head">
+    <h2>Historial</h2>
+    <button class="ghost small" id="history-close">Cerrar</button>
+  </div>
+  <ul id="history-list"></ul>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
