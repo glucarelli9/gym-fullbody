@@ -1,5 +1,5 @@
-// Gym GL: elegís una rutina (o armás la tuya por grupo muscular) y la app la ordena intercalando
-// arriba / abajo, 2 ejercicios por grupo. Marca series, cuenta el descanso y guarda los pesos.
+// Gym GL: elegís una rutina (o armás la tuya por grupo muscular). Los 2 ejercicios de cada grupo van
+// juntos y los grupos se intercalan arriba / abajo. Marca series, cuenta el descanso y guarda los pesos.
 // Todo queda en el celular (localStorage).
 
 // ---------- Ejercicios ----------
@@ -52,17 +52,20 @@ const PRESETS = [
 const ZONE = { up: 'Arriba', down: 'Abajo', core: 'Core' };
 const zoneOf = (it) => GROUPS[it.group].zone;
 
-// Arma la lista: abajo / arriba alternados; cuando se acaban los de abajo, el core ocupa su lugar.
-function buildRoutine(groups) {
-  const pick = (pred) => EXERCISES.filter((e) => groups.includes(e.group) && pred(zoneOf(e)));
-  const up = pick((z) => z === 'up');
-  const other = [...pick((z) => z === 'down'), ...pick((z) => z === 'core')];
-  const out = [];
+// Arma la rutina por grupos: los 2 ejercicios de cada músculo van juntos, y los grupos se intercalan
+// abajo / arriba (cuando se acaban los de abajo, el core ocupa su lugar).
+// El orden de los grupos sale del primer ejercicio de cada uno en EXERCISES (los pesados primero).
+function buildBlocks(groups) {
+  const firstIdx = (g) => EXERCISES.findIndex((e) => e.group === g);
+  const sorted = [...groups].filter((g) => GROUPS[g]).sort((a, b) => firstIdx(a) - firstIdx(b));
+  const up = sorted.filter((g) => GROUPS[g].zone === 'up');
+  const other = [...sorted.filter((g) => GROUPS[g].zone === 'down'), ...sorted.filter((g) => GROUPS[g].zone === 'core')];
+  const order = [];
   while (up.length || other.length) {
-    if (other.length) out.push(other.shift());
-    if (up.length) out.push(up.shift());
+    if (other.length) order.push(other.shift());
+    if (up.length) order.push(up.shift());
   }
-  return out;
+  return order.map((g) => ({ group: g, items: EXERCISES.filter((e) => e.group === g) }));
 }
 
 // ---------- Estado ----------
@@ -142,12 +145,31 @@ $('rest-mode').onchange = (e) => { state.restMode = e.target.value; save(); rend
 
 // ---------- Tarjetas ----------
 function render() {
-  ROUTINE = buildRoutine(state.groups);
+  const blocks = buildBlocks(state.groups);
+  ROUTINE = blocks.flatMap((b) => b.items);
   totalSets = ROUTINE.reduce((n, it) => n + it.sets, 0);
   $('stat-ex').textContent = ROUTINE.length;
   const root = $('routine');
   root.innerHTML = '';
-  ROUTINE.forEach((it, i) => root.append(card(it, i)));
+  let i = 0;
+  blocks.forEach((b, bi) => {
+    const g = GROUPS[b.group];
+    const sec = document.createElement('section');
+    sec.className = `block ${g.zone}`;
+    sec.id = `block-${b.group}`;
+    const sets = b.items.reduce((n, it) => n + it.sets, 0);
+    sec.innerHTML = `
+      <header class="block-head">
+        <span class="block-step">${bi + 1}</span>
+        <div>
+          <h2>${g.name}</h2>
+          <p>${ZONE[g.zone]} · ${b.items.length} ejercicios · ${sets} series</p>
+        </div>
+        <span class="block-check" aria-hidden="true">✓</span>
+      </header>`;
+    for (const it of b.items) sec.append(card(it, i++));
+    root.append(sec);
+  });
   refresh();
 }
 
@@ -161,7 +183,7 @@ function card(it, i) {
     <div class="ex-head">
       <div class="num"><span>${i + 1}</span></div>
       <div class="ex-title">
-        <div class="muscle">${ZONE[zone]} · ${GROUPS[it.group].name}</div>
+        <div class="muscle">${GROUPS[it.group].name} · ejercicio ${ROUTINE.filter((x) => x.group === it.group).indexOf(it) + 1} de 2</div>
         <h3>${it.name}<span class="now" hidden>Ahora</span></h3>
         <div class="chips">
           <span class="chip">${it.sets} × ${it.reps}</span>
@@ -244,6 +266,10 @@ function refresh() {
     el.classList.toggle('current', it === current);
     el.querySelector('.now').hidden = !(it === current && n > 0);
   }
+  document.querySelectorAll('.block').forEach((sec) => {
+    const items = ROUTINE.filter((it) => it.group === sec.id.slice(6));
+    sec.classList.toggle('done', items.every(isDone));
+  });
   const pct = totalSets ? n / totalSets : 0;
   $('ring-fg').style.strokeDashoffset = RING * (1 - pct);
   $('ring-text').textContent = `${Math.round(pct * 100)}%`;

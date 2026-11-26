@@ -98,7 +98,17 @@ h1 {
 .x { width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 1.4rem; line-height: 1; }
 
 /* ---------- Ejercicios ---------- */
-#routine { margin-top: 18px; display: grid; gap: 12px; }
+#routine { margin-top: 18px; display: grid; gap: 22px; }
+.block { --zone: var(--up); display: grid; gap: 10px; }
+.block.down { --zone: var(--down); }
+.block.core { --zone: var(--core); }
+.block-head { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
+.block-step { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; color: #0b0d12; background: var(--zone); }
+.block-head h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+.block-head p { margin: 1px 0 0; color: var(--muted); font-size: 0.78rem; }
+.block-check { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; display: none; place-items: center; background: var(--ok); color: #0b0d12; font-weight: 800; font-size: 0.8rem; }
+.block.done .block-check { display: grid; }
+.block.done .block-head h2 { color: var(--muted); }
 
 .ex {
   --zone: var(--up);
