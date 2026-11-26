@@ -80,7 +80,7 @@ function card(it) {
     <p class="cue" hidden>${it.cue}</p>
     <div class="row">
       <div class="sets"></div>
-      ${it.noWeight ? '' : `<div class="weight"><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg" aria-label="Peso en kg"><label>kg</label></div>`}
+      ${it.noWeight ? '' : `<div class="weight"><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" aria-label="Peso en kg"><label>kg</label></div>`}
     </div>
     ${!it.noWeight && state.lastWeights[it.id] ? `<div class="last">Última vez: ${state.lastWeights[it.id]} kg</div>` : ''}`;
 
