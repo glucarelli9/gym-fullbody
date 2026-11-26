@@ -164,7 +164,7 @@ const KEY = 'fullbody-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const state = Object.assign({
   done: {}, weights: {}, lastWeights: {}, history: [], startedAt: null, hideInstall: false,
-  preset: 'full', groups: PRESETS[0].groups, restMode: 'rec', swaps: {},
+  preset: 'full', groups: PRESETS[0].groups, restMode: 'rec', swaps: {}, active: null,
 }, load());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin almacenamiento */ } };
 
@@ -225,6 +225,7 @@ function setGroups(groups, presetId) {
   state.preset = presetId;
   state.done = {};
   state.startedAt = null;
+  state.active = null;
   save();
   stopTimer();
   renderPicker();
@@ -303,8 +304,12 @@ function card(it, i) {
   if (fig) { el.querySelector('.fig-box').append(fig); watchFigure(fig); }
   const swapBtn = el.querySelector('.swap');
   if (swapBtn) swapBtn.onclick = (e) => { e.stopPropagation(); openSwap(it); };
-  // Tocar un ejercicio terminado lo vuelve a abrir (por si hay que corregir).
-  el.querySelector('.ex-head').onclick = () => { if (el.classList.contains('done')) el.classList.remove('done'); };
+  // Tocar la tarjeta la marca como "el que estoy haciendo" (y si estaba terminada, la vuelve a abrir).
+  el.onclick = (e) => {
+    if (e.target.closest('button, input')) return;
+    el.classList.remove('done');
+    setActive(it.slot);
+  };
   el.querySelector('.rest').onclick = (e) => { e.stopPropagation(); startTimer(restOf(it), null, it.name); };
 
   const sets = el.querySelector('.sets');
@@ -337,29 +342,54 @@ function toggleSet(it, s, btn) {
   const arr = state.done[it.id] || (state.done[it.id] = []);
   arr[s] = !arr[s];
   if (!state.startedAt) state.startedAt = Date.now();
+  state.active = it.slot;
   btn.classList.toggle('on', arr[s]);
   save();
   if (!arr[s]) { refresh(); return; }
   if (navigator.vibrate) navigator.vibrate(30);
-  const finished = isDone(it);
-  if (finished) setTimeout(() => { refresh(); scrollToCurrent(); }, 350);
-  else refresh();
-  const next = nextExercise();
-  startTimer(restOf(it), finished ? next : null, finished ? null : `Sigue la serie ${doneCount(it) + 1} de ${it.sets}`);
-  if (finished && !next) setTimeout(() => $('btn-finish').scrollIntoView({ behavior: 'smooth' }), 400);
+  if (!isDone(it)) {
+    refresh();
+    startTimer(restOf(it), null, `Sigue la serie ${doneCount(it) + 1} de ${it.sets} · ${it.name}`);
+    return;
+  }
+  // Terminó el ejercicio: pasa al siguiente que falte (después de este en la lista).
+  const idx = ROUTINE.indexOf(it);
+  const next = ROUTINE.slice(idx + 1).find((x) => !isDone(x)) || ROUTINE.find((x) => !isDone(x));
+  state.active = next ? next.slot : null;
+  save();
+  startTimer(restOf(it), next, null);
+  setTimeout(() => {
+    refresh();
+    if (next) $(`ex-${next.slot}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else $('btn-finish').scrollIntoView({ behavior: 'smooth' });
+  }, 350);
 }
 
 function nextExercise() { return ROUTINE.find((it) => !isDone(it)); }
 
+// El ejercicio que estoy haciendo: el que toqué (si no está terminado) o el primero que falte.
+function getCurrent() {
+  return ROUTINE.find((it) => it.slot === state.active && !isDone(it)) || nextExercise();
+}
+
+function setActive(slot) {
+  state.active = slot;
+  save();
+  refresh();
+}
+
 function refresh() {
   const n = ROUTINE.reduce((acc, it) => acc + doneCount(it), 0);
-  const current = nextExercise();
+  const current = getCurrent();
+  const started = n > 0 || !!state.active;
   for (const it of ROUTINE) {
     const el = $(`ex-${it.slot}`);
-    el.classList.toggle('done', isDone(it));
+    if (isDone(it) && it.slot !== state.active) el.classList.add('done');
+    if (!isDone(it)) el.classList.remove('done');
     el.classList.toggle('current', it === current);
-    el.querySelector('.now').hidden = !(it === current && n > 0);
+    el.querySelector('.now').hidden = !(it === current && started);
   }
+  updateNowbar(current, started);
   document.querySelectorAll('.block').forEach((sec) => {
     const items = ROUTINE.filter((it) => it.group === sec.id.slice(6));
     sec.classList.toggle('done', items.every(isDone));
@@ -385,9 +415,50 @@ function updateMinutes() {
 setInterval(updateMinutes, 30000);
 
 function scrollToCurrent() {
-  const cur = nextExercise();
+  const cur = getCurrent();
   if (cur) $(`ex-${cur.slot}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+// ---------- Barra fija "Haciendo ahora" ----------
+// Aparece arriba cuando la tarjeta del ejercicio actual no se ve en pantalla.
+let nowItem = null;
+let nowCardVisible = true;
+const nowObserver = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.target.id === `ex-${nowItem && nowItem.slot}`) nowCardVisible = e.isIntersecting && e.intersectionRatio > 0.25;
+    showNowbar();
+  }, { threshold: [0, 0.25, 0.5] })
+  : null;
+let nowStarted = false;
+
+function updateNowbar(current, started) {
+  nowStarted = started;
+  if (nowItem !== current) {
+    if (nowObserver) nowObserver.disconnect();
+    nowItem = current;
+    nowCardVisible = true;
+    if (current && nowObserver) nowObserver.observe($(`ex-${current.slot}`));
+  }
+  if (current) {
+    $('nowbar').className = `nowbar ${zoneOf(current)}`;
+    $('nowbar-name').textContent = current.name;
+    $('nowbar-sets').textContent = `${doneCount(current)}/${current.sets}`;
+  }
+  showNowbar();
+}
+
+function showNowbar() {
+  $('nowbar').hidden = !(nowItem && nowStarted && !nowCardVisible);
+}
+
+$('nowbar-go').onclick = () => scrollToCurrent();
+$('nowbar-check').onclick = () => {
+  if (!nowItem) return;
+  const arr = state.done[nowItem.id] || [];
+  const s = Array.from({ length: nowItem.sets }, (_, k) => k).find((k) => !arr[k]);
+  if (s === undefined) return;
+  toggleSet(nowItem, s, $(`ex-${nowItem.slot}`).querySelectorAll('.set')[s]);
+};
 
 
 // ---------- Cambiar ejercicio ----------
@@ -476,7 +547,7 @@ function beep() {
 
 $('timer-plus').onclick = () => { timerEnd += 15000; timerTotal += 15000; tick(); };
 $('timer-minus').onclick = () => { timerEnd -= 15000; tick(); };
-$('timer-skip').onclick = () => { stopTimer(); scrollToCurrent(); };
+$('timer-skip').onclick = () => stopTimer();
 document.addEventListener('touchstart', () => {
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
 }, { once: true });
@@ -486,6 +557,7 @@ function resetSession() {
   state.done = {};
   state.weights = {};
   state.startedAt = null;
+  state.active = null;
   save();
   stopTimer();
   render();

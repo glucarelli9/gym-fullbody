@@ -65,12 +65,21 @@
   <button class="x" id="install-close" aria-label="Cerrar">×</button>
 </aside>
 
+<div class="nowbar" id="nowbar" hidden>
+  <button class="nowbar-main" id="nowbar-go">
+    <span class="nowbar-dot" aria-hidden="true"></span>
+    <span class="nowbar-text"><small>Haciendo ahora</small><strong id="nowbar-name"></strong></span>
+    <span class="nowbar-sets" id="nowbar-sets"></span>
+  </button>
+  <button class="nowbar-check" id="nowbar-check">✓ Serie</button>
+</div>
+
 <main id="routine"></main>
 
 <section class="finish">
   <button class="primary" id="btn-finish">Terminar entrenamiento</button>
   <button class="link muted" id="btn-reset">Reiniciar sin guardar</button>
-  <p class="version">Gym GL · v7</p>
+  <p class="version">Gym GL · v8</p>
 </section>
 
 <div class="timer" id="timer" hidden>
